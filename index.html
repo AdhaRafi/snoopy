@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#F4ECE1" />
+    <meta
+      name="description"
+      content="Buku pop-up 3D interaktif buatan tangan khusus buat kamu."
+    />
+    <title>For You | 3D Pop-Up Booklet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main id="app" class="stage" aria-label="Buku pop-up 3D interaktif">
+      <!-- Official YouTube IFrame Audio Host (Best Part movie chorus, invisible & inline on iOS) -->
+      <div id="yt-music-host" class="yt-music-host" aria-hidden="true"></div>
+
+      <!-- 3D WebGL Canvas Mount -->
+      <div
+        id="canvas-host"
+        class="canvas-host"
+        role="region"
+        aria-label="Kanvas buku pop-up 3D. Tap untuk membuka halaman, geser untuk memutar sudut."
+      ></div>
+
+      <!-- Loading State -->
+      <div id="loading-overlay" class="status-overlay" role="status" aria-live="polite">
+        <div class="status-card">
+          <div class="paper-loader" aria-hidden="true"></div>
+          <p class="status-title">Menyiapkan buku pop-up...</p>
+          <p class="status-sub">Melipat kertas dan memasang ilustrasi 3D</p>
+        </div>
+      </div>
+
+      <!-- Error / WebGL Fallback State -->
+      <div id="error-overlay" class="status-overlay is-hidden" role="alert">
+        <div class="status-card">
+          <p class="status-title">Tampilan 3D tidak bisa dibuka di browser ini</p>
+          <p id="error-detail" class="status-sub">
+            Pastikan akselerasi grafis (WebGL) aktif, lalu coba muat ulang halaman.
+          </p>
+          <button id="btn-reload" type="button" class="btn btn-primary">
+            Muat ulang
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimal Top Header -->
+      <header class="top-bar">
+        <div class="chapter-meta">
+          <h1 id="spread-label" class="spread-label">Cover</h1>
+          <p id="spread-hint" class="spread-hint">Tap buku atau tekan tombol untuk membuka</p>
+        </div>
+
+        <div class="top-actions">
+          <button
+            id="btn-reset-view"
+            type="button"
+            class="icon-btn"
+            aria-label="Luruskan sudut kamera"
+            title="Luruskan sudut"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+          <button
+            id="btn-sound"
+            type="button"
+            class="icon-btn"
+            aria-label="Matikan atau nyalakan musik Best Part"
+            aria-pressed="true"
+            title="Musik: Best Part"
+          >
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6" />
+            </svg>
+            <svg id="icon-sound-off" class="is-hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bottom Docked Controls -->
+      <section class="bottom-dock" aria-label="Navigasi buku">
+        <!-- Standard Book Reading Controls (Cover + Spreads 1..6) -->
+        <nav id="nav-tray" class="tray nav-tray" aria-label="Pindah halaman">
+          <button
+            id="btn-prev"
+            type="button"
+            class="btn btn-ghost nav-step-btn"
+            aria-label="Halaman sebelumnya"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span class="btn-label">Balik</span>
+          </button>
+
+          <div id="page-dots" class="page-dots" role="tablist" aria-label="Daftar halaman"></div>
+
+          <button
+            id="btn-next"
+            type="button"
+            class="btn btn-primary nav-step-btn"
+            aria-label="Halaman berikutnya"
+          >
+            <span id="btn-next-label" class="btn-label">Buka</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </nav>
+
+        <!-- Final Confession Decision Tray (Page 7) -->
+        <div id="confession-tray" class="tray confession-tray is-hidden" aria-live="polite">
+          <p id="confession-tease" class="tease-line is-hidden"></p>
+          <div class="confession-actions">
+            <button id="btn-yes" type="button" class="btn btn-primary btn-yes">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+              <span id="btn-yes-label">Mau banget!</span>
+            </button>
+            <button id="btn-no" type="button" class="btn btn-paper btn-no">
+              <span id="btn-no-label">Nanti dulu</span>
+            </button>
+          </div>
+          <button id="btn-back-from-confession" type="button" class="text-link-btn">
+            Lihat halaman sebelumnya
+          </button>
+        </div>
+
+        <!-- Celebration Card (Shown after clicking Yes!) -->
+        <div id="celebration-tray" class="tray celebration-tray is-hidden" aria-live="polite">
+          <div class="celebration-stamp">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            <p id="celebration-title" class="celebration-title">
+              Yeay! Terima kasih sudah bilang mau.
+            </p>
+          </div>
+          <p id="celebration-note" class="celebration-note">
+            Mulai hari ini, semua halaman berikutnya kita tulis bareng ya.
+          </p>
+          <div class="celebration-actions">
+            <button id="btn-more-hearts" type="button" class="btn btn-primary">
+              Kirim hati lagi
+            </button>
+            <button id="btn-replay" type="button" class="btn btn-paper">
+              Buka dari awal
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
