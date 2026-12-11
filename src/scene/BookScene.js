@@ -86,10 +86,10 @@ export class BookScene {
     this.leafAngles = new Array(LEAF_COUNT).fill(0);
     this.leafVelocities = new Array(LEAF_COUNT).fill(0);
 
-    // Gentle orbit inspection offsets driven by pointer/touch drag
-    this.targetYaw = 0.08;
+    // Gentle orbit inspection offsets driven by pointer/touch drag (cover starts centered cleanly)
+    this.targetYaw = 0.0;
     this.targetPitch = 0.0;
-    this.yaw = 0.08;
+    this.yaw = 0.0;
     this.pitch = 0.0;
 
     // Smoothed camera pose targets (change gently between cover, open spreads, and confession)
@@ -786,7 +786,7 @@ export class BookScene {
   _computeDesiredCamera() {
     const aspect = this.aspect || 1;
     // Scale distance cleanly across narrow portrait phones, tablets, and wide desktops
-    const portraitBoost = aspect < 0.85 ? (0.85 - aspect) * 5.1 : 0;
+    const portraitBoost = aspect < 0.85 ? (0.85 - aspect) * 5.95 : 0;
     const landscapeBoost = aspect > 1.05 ? Math.min(aspect - 1.05, 0.85) * 1.45 : 0;
     const isCover = this.currentState === 0;
     const isConfession = this.currentState === TOTAL_STATES - 1;
@@ -795,8 +795,8 @@ export class BookScene {
       return {
         pos: new THREE.Vector3(
           0,
-          4.15 + portraitBoost * 0.64 + landscapeBoost * 0.5,
-          4.15 + portraitBoost * 0.82 + landscapeBoost * 0.5
+          4.35 + portraitBoost * 0.72 + landscapeBoost * 0.5,
+          4.35 + portraitBoost * 0.92 + landscapeBoost * 0.5
         ),
         target: new THREE.Vector3(0, 0.14, 1.18),
       };

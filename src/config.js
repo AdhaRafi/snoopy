@@ -25,7 +25,7 @@ export const DEFAULT_CONFIG = {
     {
       id: 'cover',
       label: 'Cover',
-      shortHint: 'Tap buku atau tekan tombol untuk membuka',
+      shortHint: 'Tap buku atau tombol Buka',
       edgeColor: '#F3D4DC',
     },
     {

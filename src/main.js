@@ -13,6 +13,7 @@ const el = {
   errorOverlay: document.getElementById('error-overlay'),
   errorDetail: document.getElementById('error-detail'),
   btnReload: document.getElementById('btn-reload'),
+  spreadBadge: document.getElementById('spread-badge'),
   spreadLabel: document.getElementById('spread-label'),
   spreadHint: document.getElementById('spread-hint'),
   btnResetView: document.getElementById('btn-reset-view'),
@@ -84,7 +85,14 @@ function buildPageDots() {
 
 function syncUI(state) {
   const meta = config.spreads[state] || config.spreads[0];
-  el.spreadLabel.textContent = meta.label;
+  const sepIdx = meta.label.indexOf(' · ');
+  if (sepIdx !== -1) {
+    el.spreadBadge.textContent = meta.label.slice(0, sepIdx);
+    el.spreadLabel.textContent = meta.label.slice(sepIdx + 3);
+  } else {
+    el.spreadBadge.textContent = state === 0 ? 'Sampul' : 'Akhir';
+    el.spreadLabel.textContent = meta.label;
+  }
   el.spreadHint.textContent = meta.shortHint;
 
   dotButtons.forEach((btn, idx) => {
@@ -235,6 +243,8 @@ function bindControls() {
     } else if (e.key === 'End') {
       e.preventDefault();
       goToState(TOTAL_STATES - 1);
+    } else if (e.key === 'Escape') {
+      bookScene.resetView();
     } else if (e.key.toLowerCase() === 'm') {
       const enabled = sound.toggle();
       updateSoundIcon(enabled);
